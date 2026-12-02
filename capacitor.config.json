@@ -1,0 +1,8 @@
+{
+  "appId": "com.kostasolis.neonvetuz",
+  "appName": "Neon ve Tuz",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

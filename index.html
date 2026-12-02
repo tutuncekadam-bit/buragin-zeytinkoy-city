@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Neon ve Tuz — Kosta Solis (Google Play Sürümü)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0B0D12;
+  --panel: rgba(14, 16, 22, 0.9);
+  --border: rgba(255, 255, 255, 0.14);
+  --coral: #FF5E7E;
+  --cyan: #38BDF8;
+  --gold: #FBBF24;
+  --emerald: #34D399;
+  --text: #F8FAFC;
+  --muted: #94A3B8;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+#game-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* HUD */
+.hud-top {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-card {
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 12px;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.char-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: all 0.15s ease;
+}
+
+.char-btn.active-deniz {
+  background: rgba(255, 94, 126, 0.22);
+  border-color: var(--coral);
+  color: #FFC2CE;
+}
+
+.char-btn.active-elena {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: var(--cyan);
+  color: #BAE6FD;
+}
+
+.char-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.mission-pill {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 200px;
+  max-width: 320px;
+}
+
+.mission-label {
+  font-family: 'Google Sans Code', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--cyan);
+  text-transform: uppercase;
+}
+
+.mission-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.progress-track {
+  width: 100%;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 99px;
+  overflow: hidden;
+  display: none;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--coral), var(--cyan));
+  transition: width 0.08s linear;
+}
+
+.stats-card {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stat-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-k {
+  font-family: 'Google Sans Code', monospace;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.stat-v {
+  font-family: 'Google Sans Code', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--emerald);
+}
+
+.stars {
+  display: flex;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.star {
+  color: rgba(255, 255, 255, 0.18);
+  transition: color 0.2s;
+}
+
+.star.lit {
+  color: var(--coral);
+  text-shadow: 0 0 8px rgba(255, 94, 126, 0.8);
+}
+
+.hp-wrap {
+  width: 72px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 3px;
+}
+
+.hp-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--emerald);
+  transition: width 0.15s ease, background 0.2s ease;
+}
+
+.icon-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.garage-btn {
+  background: rgba(251, 191, 36, 0.15);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #FDE68A;
+}
+
+/* Ability & Touch Controls */
+.hud-bottom {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.touch-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 46px);
+  grid-template-rows: repeat(2, 46px);
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.pad-btn {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.pad-btn:active, .pad-btn.pressed {
+  background: rgba(56, 189, 248, 0.3);
+  border-color: var(--cyan);
+}
+
+.pad-empty {
+  pointer-events: none;
+}
+
+.action-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: auto;
+  margin-right: 144px;
+}
+
+.ability-btn {
+  background: linear-gradient(135deg, rgba(255, 94, 126, 0.28), rgba(56, 189, 248, 0.28));
+  border: 1px solid var(--cyan);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.ability-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.controls-hint {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Overlays */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 11, 16, 0.88);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 30;
+  overflow-y: auto;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.modal {
+  width: 100%;
+  max-width: 520px;
+  background: #12151E;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.modal-badge {
+  display: inline-block;
+  font-family: 'Google Sans Code', monospace;
+  font-size: 11px;
+  color: var(--coral);
+  background: rgba(255, 94, 126, 0.14);
+  border: 1px solid rgba(255, 94, 126, 0.35);
+  border-radius: 99px;
+  padding: 4px 10px;
+  margin-bottom: 10px;
+}
+
+.modal h1, .modal h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(24px, 4.5vw, 34px);
+  line-height: 1.08;
+  margin: 0 0 10px;
+}
+
+.modal p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+
+.modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.mini-info {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  color: #CBD5E1;
+}
+
+.mini-info strong {
+  display: block;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+
+.upgrade-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.upgrade-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.upgrade-info strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.upgrade-info span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.buy-btn {
+  background: rgba(52, 211, 153, 0.18);
+  border: 1px solid var(--emerald);
+  color: #A7F3D0;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-family: 'Google Sans Code', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.buy-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.primary-btn {
+  width: 100%;
+  background: linear-gradient(90deg, var(--coral), #FF758F);
+  border: none;
+  color: #0B0D12;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14.5px;
+  font-weight: 800;
+  padding: 12px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.ad-btn {
+  width: 100%;
+  background: linear-gradient(90deg, #FBBF24, #F59E0B);
+  border: none;
+  color: #0B0D12;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 11px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.secondary-btn {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 10px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.link-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.text-link {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.toast {
+  position: absolute;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(14, 16, 22, 0.94);
+  border: 1px solid var(--gold);
+  color: #FEF3C7;
+  padding: 8px 16px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 700;
+  z-index: 25;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.toast.show {
+  opacity: 1;
+}
+
+@media (max-width: 720px) {
+  .controls-hint {
+    display: none;
+  }
+  .action-cluster {
+    margin-right: 112px;
+  }
+  .mission-pill {
+    min-width: 155px;
+  }
+}
+</style>
+</head>
+<body>
+<div id="game-wrap">
+  <canvas id="game"></canvas>
+
+  <div class="hud-top">
+    <div class="hud-card">
+      <button id="btn-deniz" class="char-btn active-deniz" type="button">
+        <span class="char-dot" style="background:#FF5E7E;"></span>
+        Deniz (Q)
+      </button>
+      <button id="btn-elena" class="char-btn" type="button">
+        <span class="char-dot" style="background:#38BDF8;"></span>
+        Elena (Q)
+      </button>
+    </div>
+
+    <div class="hud-card mission-pill">
+      <span id="mission-phase" class="mission-label">GÖREV 1 · SOYGUN</span>
+      <span id="mission-desc" class="mission-text">Parlayan pembe hedef noktasına sür</span>
+      <div id="hack-track" class="progress-track">
+        <div id="hack-fill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="hud-card stats-card">
+      <div class="stat-block">
+        <span class="stat-k">BANKA</span>
+        <span id="hud-cash" class="stat-v">$0</span>
+      </div>
+      <div class="stat-block">
+        <span class="stat-k">ISI</span>
+        <div id="hud-stars" class="stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+      </div>
+      <div class="stat-block">
+        <span class="stat-k">ZIRH</span>
+        <div class="hp-wrap">
+          <div id="hud-hp" class="hp-fill"></div>
+        </div>
+      </div>
+      <button id="btn-garage" class="icon-btn garage-btn" type="button">GARAJ</button>
+      <button id="btn-mute" class="icon-btn" type="button">SES: AÇIK</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Hedef ele geçirildi!</div>
+
+  <div class="hud-bottom">
+    <div class="touch-pad" aria-label="Dokunmatik yön tuşları">
+      <div class="pad-empty"></div>
+      <button class="pad-btn" data-key="up" type="button">▲</button>
+      <div class="pad-empty"></div>
+      <button class="pad-btn" data-key="left" type="button">◀</button>
+      <button class="pad-btn" data-key="down" type="button">▼</button>
+      <button class="pad-btn" data-key="right" type="button">▶</button>
+    </div>
+
+    <div class="action-cluster">
+      <button id="btn-ability" class="ability-btn" type="button">NİTRO PATLAMASI (BOŞLUK)</button>
+      <div class="controls-hint">WASD / Oklar: Sür · Boşluk: Yetenek · Q: Karakter · G: Garaj</div>
+    </div>
+  </div>
+
+  <!-- Start Modal -->
+  <div id="start-overlay" class="overlay">
+    <div class="modal">
+      <span class="modal-badge">KOSTA SOLİS · GOOGLE PLAY SÜRÜMÜ</span>
+      <h1>Neon ve Tuz</h1>
+      <p>Kosta Solis sahil şeridinde soygun noktalarını kır, polis ablukasını yar ve ganimeti güvenli eve ulaştır. Kazandığın parayla Garaj'da aracını güçlendir.</p>
+      <div class="modal-grid">
+        <div class="mini-info">
+          <strong>Deniz Kaya</strong>
+          Yüksek hız, Nitro patlaması (Boşluk) ve ekstra araç zırhı.
+        </div>
+        <div class="mini-info">
+          <strong>Elena Vance</strong>
+          2 kat hızlı kasa kırma ve yakındaki polisleri kilitleyen EMP şoku (Boşluk).
+        </div>
+      </div>
+      <div class="btn-stack">
+        <button id="btn-start" class="primary-btn" type="button">KOSTA SOLİS'E GİR</button>
+        <button id="btn-start-garage" class="secondary-btn" type="button">GARAJ VE YÜKSELTMELER</button>
+      </div>
+      <div class="link-row">
+        <button id="btn-privacy" class="text-link" type="button">Gizlilik Politikası ve Reklam Bildirimi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Garage Modal -->
+  <div id="garage-overlay" class="overlay hidden">
+    <div class="modal">
+      <span class="modal-badge">KOSTA GARAJ &amp; KARABORSA</span>
+      <h2>Yükseltmeler</h2>
+      <p>Mevcut Banka Bakiyen: <strong id="garage-cash" style="color:#34D399;">$0</strong> · Toplam Soygun: <strong id="garage-heists" style="color:#38BDF8;">0</strong></p>
+
+      <div class="upgrade-list">
+        <div class="upgrade-row">
+          <div class="upgrade-info">
+            <strong>Motor Gücü <span id="lvl-engine">Sv. 0/3</span></strong>
+            <span>Azami sürüş hızını kalıcı olarak +%12 artırır</span>
+          </div>
+          <button id="buy-engine" class="buy-btn" type="button">$150K</button>
+        </div>
+        <div class="upgrade-row">
+          <div class="upgrade-info">
+            <strong>Zırh Kaplaması <span id="lvl-armor">Sv. 0/3</span></strong>
+            <span>Maksimum araç zırhını kalıcı olarak +25 artırır</span>
+          </div>
+          <button id="buy-armor" class="buy-btn" type="button">$150K</button>
+        </div>
+        <div class="upgrade-row">
+          <div class="upgrade-info">
+            <strong>Yetenek Soğutucu <span id="lvl-cooldown">Sv. 0/3</span></strong>
+            <span>Nitro ve EMP bekleme süresini %15 kısaltır</span>
+          </div>
+          <button id="buy-cooldown" class="buy-btn" type="button">$150K</button>
+        </div>
+        <div class="upgrade-row">
+          <div class="upgrade-info">
+            <strong>Kosta GT Süper Araç</strong>
+            <span>Altın neon şasi ve ekstra yol tutuşu</span>
+          </div>
+          <button id="buy-gt" class="buy-btn" type="button">$500K</button>
+        </div>
+      </div>
+
+      <div class="btn-stack">
+        <button id="btn-ad-bonus" class="ad-btn" type="button">ÖDÜLLÜ REKLAM İZLE (+$50K BONUS)</button>
+        <button id="btn-close-garage" class="secondary-btn" type="button">OYUNA DÖN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div id="gameover-overlay" class="overlay hidden">
+    <div class="modal">
+      <span class="modal-badge">OPERASYON SONA ERDİ</span>
+      <h1>Yakalandın!</h1>
+      <p id="gameover-summary">Aracın ağır hasar aldı ve polis ekipleri kaçış koridorunu kapattı.</p>
+      <div class="modal-grid">
+        <div class="mini-info">
+          <strong>Banka Bakiyesi</strong>
+          <span id="final-cash" style="font-size:16px;color:#34D399;font-weight:800;">$0</span>
+        </div>
+        <div class="mini-info">
+          <strong>Tamamlanan Soygun</strong>
+          <span id="final-heists" style="font-size:16px;color:#38BDF8;font-weight:800;">0</span>
+        </div>
+      </div>
+      <div class="btn-stack">
+        <button id="btn-ad-revive" class="ad-btn" type="button">REKLAM İZLE VE DEVAM ET (%50 Zırh)</button>
+        <button id="btn-restart" class="primary-btn" type="button">YENİDEN BAŞLAT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ad Simulation Overlay (Fallback when not running inside Capacitor AdMob) -->
+  <div id="ad-overlay" class="overlay hidden">
+    <div class="modal" style="text-align:center;">
+      <span class="modal-badge">ADMOB ÖDÜLLÜ REKLAM ALANI</span>
+      <h2>Sponsorlu Önizleme</h2>
+      <p id="ad-countdown-text">Ödülünüz 3 saniye içinde tanımlanacak...</p>
+    </div>
+  </div>
+
+  <!-- Privacy Policy Modal -->
+  <div id="privacy-overlay" class="overlay hidden">
+    <div class="modal">
+      <span class="modal-badge">YASAL BİLGİLENDİRME</span>
+      <h2>Gizlilik Politikası</h2>
+      <p>Neon ve Tuz oyun ilerlemeniz (banka bakiyesi, garaj yükseltmeleri ve tamamlanan soygunlar) yalnızca cihazınızın yerel depolama alanında saklanır. Google Play sürümünde ödüllü reklamlar için Google AdMob SDK kullanıldığında reklam kimliği ve cihaz analizleri Google gizlilik politikası kapsamında işlenir.</p>
+      <button id="btn-close-privacy" class="primary-btn" type="button">ANLADIM</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+
+  // UI refs
+  const startOverlay = document.getElementById('start-overlay');
+  const garageOverlay = document.getElementById('garage-overlay');
+  const gameoverOverlay = document.getElementById('gameover-overlay');
+  const adOverlay = document.getElementById('ad-overlay');
+  const privacyOverlay = document.getElementById('privacy-overlay');
+
+  const btnStart = document.getElementById('btn-start');
+  const btnStartGarage = document.getElementById('btn-start-garage');
+  const btnRestart = document.getElementById('btn-restart');
+  const btnDeniz = document.getElementById('btn-deniz');
+  const btnElena = document.getElementById('btn-elena');
+  const btnAbility = document.getElementById('btn-ability');
+  const btnMute = document.getElementById('btn-mute');
+  const btnGarage = document.getElementById('btn-garage');
+  const btnCloseGarage = document.getElementById('btn-close-garage');
+  const btnAdBonus = document.getElementById('btn-ad-bonus');
+  const btnAdRevive = document.getElementById('btn-ad-revive');
+  const btnPrivacy = document.getElementById('btn-privacy');
+  const btnClosePrivacy = document.getElementById('btn-close-privacy');
+
+  const buyEngineBtn = document.getElementById('buy-engine');
+  const buyArmorBtn = document.getElementById('buy-armor');
+  const buyCooldownBtn = document.getElementById('buy-cooldown');
+  const buyGtBtn = document.getElementById('buy-gt');
+
+  const hudCash = document.getElementById('hud-cash');
+  const hudHp = document.getElementById('hud-hp');
+  const hudStars = document.getElementById('hud-stars').children;
+  const missionPhaseEl = document.getElementById('mission-phase');
+  const missionDescEl = document.getElementById('mission-desc');
+  const hackTrack = document.getElementById('hack-track');
+  const hackFill = document.getElementById('hack-fill');
+  const toastEl = document.getElementById('toast');
+  const finalCashEl = document.getElementById('final-cash');
+  const finalHeistsEl = document.getElementById('final-heists');
+  const gameoverSummaryEl = document.getElementById('gameover-summary');
+  const garageCashEl = document.getElementById('garage-cash');
+  const garageHeistsEl = document.getElementById('garage-heists');
+  const adCountdownText = document.getElementById('ad-countdown-text');
+
+  // Persistent Save Data
+  const SAVE_KEY = 'neon_ve_tuz_save_v1';
+  let save = {
+    bankCash: 0,
+    totalHeists: 0,
+    upgrades: { engine: 0, armor: 0, cooldown: 0 },
+    hasGtCar: false
+  };
+
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.bankCash === 'number') {
+          save = {
+            bankCash: parsed.bankCash || 0,
+            totalHeists: parsed.totalHeists || 0,
+            upgrades: {
+              engine: (parsed.upgrades && parsed.upgrades.engine) || 0,
+              armor: (parsed.upgrades && parsed.upgrades.armor) || 0,
+              cooldown: (parsed.upgrades && parsed.upgrades.cooldown) || 0
+            },
+            hasGtCar: Boolean(parsed.hasGtCar)
+          };
+        }
+      }
+    } catch (_) {}
+  }
+
+  function writeSave() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    } catch (_) {}
+  }
+
+  // World dimensions
+  const WORLD_W = 2800;
+  const WORLD_H = 2200;
+  const OCEAN_X = 2320;
+
+  let viewW = 0;
+  let viewH = 0;
+  let rafId = null;
+  let lastTime = 0;
+  let gameRunning = false;
+  let paused = true;
+
+  // Web Audio API synthesizer
+  let audioCtx = null;
+  let muted = false;
+  let toastTimer = null;
+
+  function initAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function playTone(freq, duration, type = 'sine', vol = 0.08, slideTo = null) {
+    if (muted || !audioCtx) return;
+    try {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      if (slideTo) {
+        osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
+      }
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (_) {}
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  // Rewarded Ad Bridge (Capacitor AdMob ready, with browser fallback)
+  function showRewardedAd(onReward) {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
+      // Native Capacitor AdMob hook
+      window.Capacitor.Plugins.AdMob.showRewardVideoAd()
+        .then(() => onReward())
+        .catch(() => showToast('Reklam yüklenemedi, daha sonra dene.'));
+      return;
+    }
+    // Browser simulation fallback
+    adOverlay.classList.remove('hidden');
+    let sec = 3;
+    adCountdownText.textContent = `Ödülünüz ${sec} saniye içinde tanımlanacak...`;
+    const timer = setInterval(() => {
+      sec -= 1;
+      if (sec <= 0) {
+        clearInterval(timer);
+        adOverlay.classList.add('hidden');
+        onReward();
+      } else {
+        adCountdownText.textContent = `Ödülünüz ${sec} saniye içinde tanımlanacak...`;
+      }
+    }, 1000);
+  }
+
+  // City blocks & landmarks
+  const buildings = [];
+  const palms = [];
+  const safehouse = { x: 420, y: 1840, r: 58, label: 'GÜVENLİ EV' };
+
+  function buildCity() {
+    buildings.length = 0;
+    palms.length = 0;
+    const cols = [220, 580, 940, 1300, 1660, 1980];
+    const rows = [220, 560, 900, 1240, 1580];
+    const neonColors = ['#FF5E7E', '#38BDF8', '#FBBF24', '#A855F7', '#34D399'];
+
+    rows.forEach((ry, rIdx) => {
+      cols.forEach((cx, cIdx) => {
+        if ((rIdx === 4 && cIdx === 0) || (rIdx === 2 && cIdx === 2)) return;
+        const w = 190 + ((rIdx * 37 + cIdx * 53) % 55);
+        const h = 170 + ((rIdx * 61 + cIdx * 29) % 55);
+        buildings.push({
+          x: cx,
+          y: ry,
+          w,
+          h,
+          neon: neonColors[(rIdx + cIdx) % neonColors.length],
+          roof: (rIdx + cIdx) % 2 === 0 ? '#181D29' : '#141824'
+        });
+      });
+    });
+
+    for (let y = 140; y < WORLD_H - 120; y += 160) {
+      palms.push({ x: OCEAN_X - 55, y });
+      palms.push({ x: OCEAN_X - 185, y: y + 70 });
+    }
+  }
+
+  const heistSpots = [
+    { x: 1120, y: 1080, name: 'Merkez Kripto Kasası', reward: 250000 },
+    { x: 2140, y: 420, name: 'Starlite Casino', reward: 320000 },
+    { x: 1840, y: 1460, name: 'Marina Yat Kulübü', reward: 280000 },
+    { x: 760, y: 400, name: 'Finans Kulesi', reward: 350000 },
+    { x: 1480, y: 740, name: 'Altın Mücevherat', reward: 220000 }
+  ];
+
+  const keys = { up: false, down: false, left: false, right: false };
+  let state = null;
+
+  function getMaxHp() {
+    return 100 + save.upgrades.armor * 25;
+  }
+
+  function resetState() {
+    const maxHp = getMaxHp();
+    state = {
+      character: 'deniz',
+      wanted: 0,
+      phase: 'heist',
+      currentSpotIdx: 0,
+      hackProgress: 0,
+      abilityCooldown: 0,
+      nitroTimer: 0,
+      empWave: null,
+      reviveUsed: false,
+      player: {
+        x: 420,
+        y: 1680,
+        vx: 0,
+        vy: 0,
+        angle: -Math.PI / 2,
+        hp: maxHp,
+        maxHp
+      },
+      police: [],
+      pickups: [],
+      particles: [],
+      skids: [],
+      spawnTimer: 0,
+      sirenTick: 0
+    };
+    spawnPickups();
+    updateHUD();
+  }
+
+  function spawnPickups() {
+    state.pickups = [
+      { x: 940, y: 860, type: 'cash', val: 25000, active: true },
+      { x: 1640, y: 520, type: 'cash', val: 35000, active: true },
+      { x: 2160, y: 1160, type: 'cash', val: 30000, active: true },
+      { x: 740, y: 1400, type: 'repair', val: 35, active: true },
+      { x: 1520, y: 1760, type: 'repair', val: 35, active: true }
+    ];
+  }
+
+  function switchCharacter(target) {
+    if (!gameRunning || paused) return;
+    const next = target || (state.character === 'deniz' ? 'elena' : 'deniz');
+    if (next === state.character) return;
+    state.character = next;
+    playTone(next === 'deniz' ? 320 : 520, 0.14, 'triangle', 0.08, next === 'deniz' ? 480 : 760);
+    showToast(next === 'deniz' ? 'Deniz Kaya aktif · Hız & Zırh' : 'Elena Vance aktif · Hızlı Kırma & EMP');
+    updateHUD();
+  }
+
+  function triggerAbility() {
+    if (!gameRunning || paused || state.abilityCooldown > 0) return;
+    const cdMult = Math.pow(0.85, save.upgrades.cooldown);
+    if (state.character === 'deniz') {
+      state.nitroTimer = 2.0;
+      state.abilityCooldown = 5.0 * cdMult;
+      playTone(140, 0.35, 'sawtooth', 0.09, 420);
+      for (let i = 0; i < 14; i++) {
+        state.particles.push({
+          x: state.player.x,
+          y: state.player.y,
+          vx: (Math.random() - 0.5) * 180,
+          vy: (Math.random() - 0.5) * 180,
+          life: 0.45,
+          color: '#FF5E7E',
+          size: 5
+        });
+      }
+    } else {
+      state.abilityCooldown = 6.5 * cdMult;
+      state.empWave = { x: state.player.x, y: state.player.y, r: 20, maxR: 380 };
+      playTone(880, 0.3, 'sine', 0.11, 160);
+      let stunned = 0;
+      state.police.forEach(p => {
+        if (Math.hypot(p.x - state.player.x, p.y - state.player.y) < 380) {
+          p.stunTimer = 4.0;
+          stunned++;
+        }
+      });
+      showToast(stunned > 0 ? `EMP Şoku: ${stunned} polis aracı kilitlendi!` : 'EMP Şoku yayıldı!');
+    }
+    updateHUD();
+  }
+
+  function spawnPolice() {
+    if (state.wanted <= 0) return;
+    const maxPol = state.wanted * 2 + 1;
+    if (state.police.length >= maxPol) return;
+
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 560 + Math.random() * 200;
+    const sx = Math.max(80, Math.min(OCEAN_X - 80, state.player.x + Math.cos(angle) * dist));
+    const sy = Math.max(80, Math.min(WORLD_H - 80, state.player.y + Math.sin(angle) * dist));
+
+    if (collidesBuilding(sx, sy, 26)) return;
+
+    state.police.push({
+      x: sx,
+      y: sy,
+      vx: 0,
+      vy: 0,
+      angle: 0,
+      speed: 255 + state.wanted * 22,
+      stunTimer: 0
+    });
+  }
+
+  function collidesBuilding(x, y, radius) {
+    for (let i = 0; i < buildings.length; i++) {
+      const b = buildings[i];
+      const cx = Math.max(b.x, Math.min(x, b.x + b.w));
+      const cy = Math.max(b.y, Math.min(y, b.y + b.h));
+      if (Math.hypot(x - cx, y - cy) < radius) return b;
+    }
+    return null;
+  }
+
+  function updateHUD() {
+    if (!state) return;
+    btnDeniz.className = 'char-btn' + (state.character === 'deniz' ? ' active-deniz' : '');
+    btnElena.className = 'char-btn' + (state.character === 'elena' ? ' active-elena' : '');
+
+    hudCash.textContent = '$' + save.bankCash.toLocaleString('en-US');
+    const hpPct = Math.max(0, Math.round((state.player.hp / state.player.maxHp) * 100));
+    hudHp.style.width = hpPct + '%';
+    hudHp.style.background = hpPct > 55 ? '#34D399' : hpPct > 25 ? '#FBBF24' : '#FF5E7E';
+
+    for (let i = 0; i < 5; i++) {
+      hudStars[i].classList.toggle('lit', i < state.wanted);
+    }
+
+    const spot = heistSpots[state.currentSpotIdx];
+    if (state.phase === 'heist') {
+      missionPhaseEl.textContent = `GÖREV ${save.totalHeists + 1} · SOYGUN`;
+      missionPhaseEl.style.color = '#FF94AA';
+      missionDescEl.textContent = `${spot.name} ($${(spot.reward / 1000).toFixed(0)}K)`;
+    } else {
+      missionPhaseEl.textContent = 'KAÇIŞ PROTOKOLÜ';
+      missionPhaseEl.style.color = '#34D399';
+      missionDescEl.textContent = 'Polisten sıyrıl ve Güvenli Eve dön';
+    }
+
+    if (state.abilityCooldown > 0) {
+      btnAbility.disabled = true;
+      btnAbility.textContent = `HAZIRLANIYOR (${Math.ceil(state.abilityCooldown)}s)`;
+    } else {
+      btnAbility.disabled = false;
+      btnAbility.textContent = state.character === 'deniz'
+        ? 'NİTRO PATLAMASI (BOŞLUK)'
+        : 'EMP ŞOKU (BOŞLUK)';
+    }
+  }
+
+  function renderGarage() {
+    garageCashEl.textContent = '$' + save.bankCash.toLocaleString('en-US');
+    garageHeistsEl.textContent = String(save.totalHeists);
+
+    document.getElementById('lvl-engine').textContent = `Sv. ${save.upgrades.engine}/3`;
+    document.getElementById('lvl-armor').textContent = `Sv. ${save.upgrades.armor}/3`;
+    document.getElementById('lvl-cooldown').textContent = `Sv. ${save.upgrades.cooldown}/3`;
+
+    const eCost = (save.upgrades.engine + 1) * 150000;
+    const aCost = (save.upgrades.armor + 1) * 150000;
+    const cCost = (save.upgrades.cooldown + 1) * 150000;
+
+    buyEngineBtn.textContent = save.upgrades.engine >= 3 ? 'MAKS' : `$${eCost / 1000}K`;
+    buyEngineBtn.disabled = save.upgrades.engine >= 3 || save.bankCash < eCost;
+
+    buyArmorBtn.textContent = save.upgrades.armor >= 3 ? 'MAKS' : `$${aCost / 1000}K`;
+    buyArmorBtn.disabled = save.upgrades.armor >= 3 || save.bankCash < aCost;
+
+    buyCooldownBtn.textContent = save.upgrades.cooldown >= 3 ? 'MAKS' : `$${cCost / 1000}K`;
+    buyCooldownBtn.disabled = save.upgrades.cooldown >= 3 || save.bankCash < cCost;
+
+    buyGtBtn.textContent = save.hasGtCar ? 'SAHİPSİN' : '$500K';
+    buyGtBtn.disabled = save.hasGtCar || save.bankCash < 500000;
+  }
+
+  function openGarage() {
+    paused = true;
+    renderGarage();
+    garageOverlay.classList.remove('hidden');
+  }
+
+  function closeGarage() {
+    garageOverlay.classList.add('hidden');
+    if (gameRunning) {
+      paused = false;
+      lastTime = performance.now();
+    }
+  }
+
+  function update(dt) {
+    if (!gameRunning || paused) return;
+
+    const p = state.player;
+    const isDeniz = state.character === 'deniz';
+    const engineMult = 1 + save.upgrades.engine * 0.12 + (save.hasGtCar ? 0.1 : 0);
+    const maxSpeed = ((isDeniz ? 440 : 385) * engineMult) + (state.nitroTimer > 0 ? 190 : 0);
+    const accel = (isDeniz ? 560 : 480) * engineMult;
+    const turnSpeed = save.hasGtCar ? 3.5 : 3.2;
+
+    if (state.abilityCooldown > 0) state.abilityCooldown = Math.max(0, state.abilityCooldown - dt);
+    if (state.nitroTimer > 0) state.nitroTimer = Math.max(0, state.nitroTimer - dt);
+
+    const cos = Math.cos(p.angle);
+    const sin = Math.sin(p.angle);
+    let forwardSpeed = p.vx * cos + p.vy * sin;
+
+    if (keys.up) forwardSpeed += accel * dt;
+    else if (keys.down) forwardSpeed -= accel * 0.75 * dt;
+    else forwardSpeed *= Math.pow(0.25, dt);
+
+    forwardSpeed = Math.max(-maxSpeed * 0.45, Math.min(maxSpeed, forwardSpeed));
+
+    if (Math.abs(forwardSpeed) > 12) {
+      const dir = forwardSpeed >= 0 ? 1 : -1;
+      if (keys.left) p.angle -= turnSpeed * dt * dir;
+      if (keys.right) p.angle += turnSpeed * dt * dir;
+    }
+
+    const targetVx = Math.cos(p.angle) * forwardSpeed;
+    const targetVy = Math.sin(p.angle) * forwardSpeed;
+    const grip = isDeniz ? 6.5 : 7.5;
+    p.vx += (targetVx - p.vx) * Math.min(1, grip * dt);
+    p.vy += (targetVy - p.vy) * Math.min(1, grip * dt);
+
+    const prevX = p.x;
+    const prevY = p.y;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+
+    p.x = Math.max(40, Math.min(OCEAN_X - 24, p.x));
+    p.y = Math.max(40, Math.min(WORLD_H - 40, p.y));
+
+    if (collidesBuilding(p.x, p.y, 18)) {
+      p.x = prevX;
+      p.y = prevY;
+      if (Math.hypot(p.vx, p.vy) > 180) {
+        p.hp = Math.max(0, p.hp - (isDeniz ? 4 : 7));
+        playTone(90, 0.14, 'square', 0.08, 40);
+      }
+      p.vx *= -0.35;
+      p.vy *= -0.35;
+    }
+
+    if (Math.hypot(p.vx, p.vy) > 220 && (keys.left || keys.right || state.nitroTimer > 0)) {
+      state.skids.push({ x: p.x, y: p.y, life: 1.6 });
+      if (state.skids.length > 140) state.skids.shift();
+    }
+
+    const spot = heistSpots[state.currentSpotIdx];
+    if (state.phase === 'heist') {
+      if (Math.hypot(p.x - spot.x, p.y - spot.y) < 64) {
+        hackTrack.style.display = 'block';
+        const hackRate = isDeniz ? 42 : 85;
+        state.hackProgress = Math.min(100, state.hackProgress + hackRate * dt);
+        hackFill.style.width = state.hackProgress + '%';
+        if (state.hackProgress >= 100) {
+          state.hackProgress = 0;
+          hackTrack.style.display = 'none';
+          save.bankCash += spot.reward;
+          writeSave();
+          state.phase = 'escape';
+          state.wanted = Math.min(5, Math.max(2, state.wanted + 2));
+          playTone(523, 0.12, 'triangle', 0.1, 784);
+          showToast(`+$${(spot.reward / 1000).toFixed(0)}K alındı! Güvenli Eve kaç!`);
+        }
+      } else {
+        hackTrack.style.display = 'none';
+        state.hackProgress = Math.max(0, state.hackProgress - 25 * dt);
+      }
+    } else {
+      if (Math.hypot(p.x - safehouse.x, p.y - safehouse.y) < safehouse.r) {
+        save.totalHeists += 1;
+        writeSave();
+        state.wanted = 0;
+        state.police.length = 0;
+        state.phase = 'heist';
+        state.currentSpotIdx = (state.currentSpotIdx + 1) % heistSpots.length;
+        p.hp = Math.min(p.maxHp, p.hp + 25);
+        spawnPickups();
+        playTone(440, 0.25, 'sine', 0.11, 880);
+        showToast('Ganimet aklandı! Yeni soygun haritada işaretlendi.');
+      }
+    }
+
+    state.pickups.forEach(pk => {
+      if (!pk.active) return;
+      if (Math.hypot(p.x - pk.x, p.y - pk.y) < 30) {
+        pk.active = false;
+        if (pk.type === 'cash') {
+          save.bankCash += pk.val;
+          writeSave();
+          playTone(660, 0.1, 'sine', 0.08, 990);
+          showToast(`+$${(pk.val / 1000).toFixed(0)}K sokak ganimeti`);
+        } else {
+          p.hp = Math.min(p.maxHp, p.hp + pk.val);
+          playTone(390, 0.15, 'triangle', 0.08, 580);
+          showToast('Araç zırhı onarıldı (+35)');
+        }
+      }
+    });
+
+    state.spawnTimer += dt;
+    if (state.spawnTimer > 1.6) {
+      state.spawnTimer = 0;
+      spawnPolice();
+    }
+
+    state.sirenTick += dt;
+    for (let i = state.police.length - 1; i >= 0; i--) {
+      const cop = state.police[i];
+      if (cop.stunTimer > 0) {
+        cop.stunTimer -= dt;
+        cop.vx *= 0.9;
+        cop.vy *= 0.9;
+      } else {
+        const dx = p.x - cop.x;
+        const dy = p.y - cop.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        cop.angle = Math.atan2(dy, dx);
+        cop.vx = (dx / dist) * cop.speed;
+        cop.vy = (dy / dist) * cop.speed;
+      }
+
+      const cPrevX = cop.x;
+      const cPrevY = cop.y;
+      cop.x += cop.vx * dt;
+      cop.y += cop.vy * dt;
+
+      if (collidesBuilding(cop.x, cop.y, 17)) {
+        cop.x = cPrevX;
+        cop.y = cPrevY;
+        cop.x += -cop.vy * 0.6 * dt;
+        cop.y += cop.vx * 0.6 * dt;
+      }
+
+      if (Math.hypot(cop.x - p.x, cop.y - p.y) < 30 && cop.stunTimer <= 0) {
+        p.hp = Math.max(0, p.hp - (isDeniz ? 10 : 15) * dt);
+        if (Math.random() < 0.15) playTone(110, 0.08, 'sawtooth', 0.05, 70);
+      }
+    }
+
+    if (state.empWave) {
+      state.empWave.r += 720 * dt;
+      if (state.empWave.r >= state.empWave.maxR) state.empWave = null;
+    }
+
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) state.particles.splice(i, 1);
+    }
+    for (let i = state.skids.length - 1; i >= 0; i--) {
+      state.skids[i].life -= dt;
+      if (state.skids[i].life <= 0) state.skids.splice(i, 1);
+    }
+
+    if (p.hp <= 0) {
+      triggerGameOver();
+    }
+
+    updateHUD();
+  }
+
+  function triggerGameOver() {
+    paused = true;
+    gameRunning = false;
+    finalCashEl.textContent = '$' + save.bankCash.toLocaleString('en-US');
+    finalHeistsEl.textContent = String(save.totalHeists);
+    gameoverSummaryEl.textContent = `Kosta Solis'te toplam ${save.totalHeists} soygun tamamladın ve $${save.bankCash.toLocaleString('en-US')} bakiyeye ulaştın.`;
+    btnAdRevive.style.display = state.reviveUsed ? 'none' : 'block';
+    gameoverOverlay.classList.remove('hidden');
+    playTone(180, 0.45, 'sawtooth', 0.1, 55);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, viewW, viewH);
+    if (!state) return;
+
+    const p = state.player;
+    const camX = Math.max(0, Math.min(WORLD_W - viewW, p.x - viewW / 2));
+    const camY = Math.max(0, Math.min(WORLD_H - viewH, p.y - viewH / 2));
+
+    ctx.save();
+    ctx.translate(-camX, -camY);
+
+    ctx.fillStyle = '#12151E';
+    ctx.fillRect(0, 0, OCEAN_X, WORLD_H);
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.lineWidth = 2;
+    for (let x = 160; x < OCEAN_X; x += 360) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, WORLD_H);
+      ctx.stroke();
+    }
+    for (let y = 160; y < WORLD_H; y += 340) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(OCEAN_X, y);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = '#2B241B';
+    ctx.fillRect(OCEAN_X, 0, 55, WORLD_H);
+    const oceanGrad = ctx.createLinearGradient(OCEAN_X + 55, 0, WORLD_W, 0);
+    oceanGrad.addColorStop(0, '#0D4F6B');
+    oceanGrad.addColorStop(1, '#082032');
+    ctx.fillStyle = oceanGrad;
+    ctx.fillRect(OCEAN_X + 55, 0, WORLD_W - OCEAN_X - 55, WORLD_H);
+
+    state.skids.forEach(s => {
+      ctx.fillStyle = `rgba(10, 10, 14, ${Math.min(0.65, s.life * 0.4)})`;
+      ctx.fillRect(s.x - 4, s.y - 4, 8, 8);
+    });
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(safehouse.x, safehouse.y, safehouse.r, 0, Math.PI * 2);
+    ctx.fillStyle = state.phase === 'escape' ? 'rgba(52, 211, 153, 0.22)' : 'rgba(52, 211, 153, 0.08)';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#34D399';
+    ctx.stroke();
+    ctx.fillStyle = '#34D399';
+    ctx.font = '700 12px "Google Sans Code", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(safehouse.label, safehouse.x, safehouse.y + 4);
+    ctx.restore();
+
+    if (state.phase === 'heist') {
+      const spot = heistSpots[state.currentSpotIdx];
+      const pulse = 52 + Math.sin(performance.now() * 0.006) * 8;
+      ctx.beginPath();
+      ctx.arc(spot.x, spot.y, pulse, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 94, 126, 0.18)';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#FF5E7E';
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFC2CE';
+      ctx.font = '700 12px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(spot.name.toUpperCase(), spot.x, spot.y - 12);
+      ctx.fillStyle = '#34D399';
+      ctx.fillText('$' + (spot.reward / 1000).toFixed(0) + 'K', spot.x, spot.y + 8);
+    }
+
+    state.pickups.forEach(pk => {
+      if (!pk.active) return;
+      ctx.beginPath();
+      ctx.arc(pk.x, pk.y, 12, 0, Math.PI * 2);
+      ctx.fillStyle = pk.type === 'cash' ? '#FBBF24' : '#34D399';
+      ctx.fill();
+      ctx.fillStyle = '#0B0D12';
+      ctx.font = '800 12px "Google Sans Code", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(pk.type === 'cash' ? '$' : '+', pk.x, pk.y + 4);
+    });
+
+    buildings.forEach(b => {
+      ctx.fillStyle = b.roof;
+      ctx.fillRect(b.x, b.y, b.w, b.h);
+      ctx.strokeStyle = b.neon;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2);
+    });
+
+    palms.forEach(t => {
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, 16, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.35)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#10B981';
+      ctx.fill();
+    });
+
+    if (state.empWave) {
+      ctx.beginPath();
+      ctx.arc(state.empWave.x, state.empWave.y, state.empWave.r, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    }
+
+    const flash = Math.floor(state.sirenTick * 8) % 2 === 0;
+    state.police.forEach(cop => {
+      ctx.save();
+      ctx.translate(cop.x, cop.y);
+      ctx.rotate(cop.angle);
+      ctx.fillStyle = cop.stunTimer > 0 ? '#475569' : '#1E293B';
+      ctx.fillRect(-20, -11, 40, 22);
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fillRect(-7, -11, 14, 22);
+      if (cop.stunTimer <= 0) {
+        ctx.fillStyle = flash ? '#EF4444' : '#3B82F6';
+        ctx.fillRect(-3, -9, 6, 9);
+        ctx.fillStyle = flash ? '#3B82F6' : '#EF4444';
+        ctx.fillRect(-3, 0, 6, 9);
+      }
+      ctx.restore();
+    });
+
+    // Player car
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle);
+    ctx.fillStyle = 'rgba(255, 250, 220, 0.14)';
+    ctx.beginPath();
+    ctx.moveTo(18, -8);
+    ctx.lineTo(130, -38);
+    ctx.lineTo(130, 38);
+    ctx.lineTo(18, 8);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = save.hasGtCar ? '#FBBF24' : (state.character === 'deniz' ? '#FF5E7E' : '#38BDF8');
+    ctx.fillRect(-22, -12, 44, 24);
+    ctx.fillStyle = '#0F172A';
+    ctx.fillRect(-6, -9, 16, 18);
+    ctx.fillStyle = '#FEF08A';
+    ctx.fillRect(19, -10, 3, 5);
+    ctx.fillRect(19, 5, 3, 5);
+    ctx.restore();
+
+    state.particles.forEach(pt => {
+      ctx.fillStyle = pt.color;
+      ctx.globalAlpha = Math.max(0, pt.life * 2);
+      ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+    });
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+    drawMinimap();
+  }
+
+  function drawMinimap() {
+    const mapW = 122;
+    const mapH = 94;
+    const mx = viewW - mapW - 14;
+    const my = viewH - mapH - 14;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(11, 13, 18, 0.88)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(mx, my, mapW, mapH);
+    ctx.strokeRect(mx, my, mapW, mapH);
+
+    const sx = mapW / WORLD_W;
+    const sy = mapH / WORLD_H;
+
+    ctx.fillStyle = 'rgba(13, 79, 107, 0.6)';
+    ctx.fillRect(mx + OCEAN_X * sx, my, (WORLD_W - OCEAN_X) * sx, mapH);
+
+    ctx.fillStyle = '#34D399';
+    ctx.beginPath();
+    ctx.arc(mx + safehouse.x * sx, my + safehouse.y * sy, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (state.phase === 'heist') {
+      const spot = heistSpots[state.currentSpotIdx];
+      ctx.fillStyle = '#FF5E7E';
+      ctx.beginPath();
+      ctx.arc(mx + spot.x * sx, my + spot.y * sy, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#60A5FA';
+    state.police.forEach(c => {
+      ctx.fillRect(mx + c.x * sx - 1.5, my + c.y * sy - 1.5, 3, 3);
+    });
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(mx + state.player.x * sx, my + state.player.y * sy, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+    lastTime = ts;
+    update(dt);
+    draw();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function resizeCanvas() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    viewW = canvas.parentElement.clientWidth;
+    viewH = canvas.parentElement.clientHeight;
+    canvas.width = Math.floor(viewW * dpr);
+    canvas.height = Math.floor(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function startGame() {
+    initAudio();
+    startOverlay.classList.add('hidden');
+    gameoverOverlay.classList.add('hidden');
+    garageOverlay.classList.add('hidden');
+    resetState();
+    gameRunning = true;
+    paused = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+    playTone(260, 0.2, 'triangle', 0.08, 520);
+  }
+
+  // Upgrade purchases
+  function buyUpgrade(key) {
+    const lvl = save.upgrades[key];
+    const cost = (lvl + 1) * 150000;
+    if (lvl >= 3 || save.bankCash < cost) return;
+    save.bankCash -= cost;
+    save.upgrades[key] += 1;
+    writeSave();
+    if (key === 'armor' && state) {
+      state.player.maxHp = getMaxHp();
+      state.player.hp = Math.min(state.player.maxHp, state.player.hp + 25);
+    }
+    playTone(587, 0.16, 'triangle', 0.09, 880);
+    renderGarage();
+    updateHUD();
+  }
+
+  buyEngineBtn.addEventListener('click', () => buyUpgrade('engine'));
+  buyArmorBtn.addEventListener('click', () => buyUpgrade('armor'));
+  buyCooldownBtn.addEventListener('click', () => buyUpgrade('cooldown'));
+  buyGtBtn.addEventListener('click', () => {
+    if (save.hasGtCar || save.bankCash < 500000) return;
+    save.bankCash -= 500000;
+    save.hasGtCar = true;
+    writeSave();
+    playTone(659, 0.22, 'sine', 0.1, 988);
+    renderGarage();
+    updateHUD();
+    showToast('Kosta GT Süper Araç aktif!');
+  });
+
+  btnAdBonus.addEventListener('click', () => {
+    showRewardedAd(() => {
+      save.bankCash += 50000;
+      writeSave();
+      renderGarage();
+      updateHUD();
+      showToast('+$50K reklam bonusu bankana eklendi!');
+    });
+  });
+
+  btnAdRevive.addEventListener('click', () => {
+    showRewardedAd(() => {
+      state.reviveUsed = true;
+      state.player.hp = Math.round(state.player.maxHp * 0.5);
+      state.police.length = 0;
+      state.wanted = Math.max(1, state.wanted - 1);
+      gameoverOverlay.classList.add('hidden');
+      gameRunning = true;
+      paused = false;
+      lastTime = performance.now();
+      updateHUD();
+      showToast('Zırh %50 yenilendi! Kaçışa devam et!');
+    });
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || e.key === 'ArrowUp') keys.up = true;
+    if (k === 's' || e.key === 'ArrowDown') keys.down = true;
+    if (k === 'a' || e.key === 'ArrowLeft') keys.left = true;
+    if (k === 'd' || e.key === 'ArrowRight') keys.right = true;
+    if (k === 'q') switchCharacter();
+    if (k === 'g') {
+      if (garageOverlay.classList.contains('hidden')) openGarage();
+      else closeGarage();
+    }
+    if (e.code === 'Space') {
+      e.preventDefault();
+      triggerAbility();
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || e.key === 'ArrowUp') keys.up = false;
+    if (k === 's' || e.key === 'ArrowDown') keys.down = false;
+    if (k === 'a' || e.key === 'ArrowLeft') keys.left = false;
+    if (k === 'd' || e.key === 'ArrowRight') keys.right = false;
+  });
+
+  document.querySelectorAll('.pad-btn').forEach(btn => {
+    const keyName = btn.dataset.key;
+    const setKey = (val) => {
+      keys[keyName] = val;
+      btn.classList.toggle('pressed', val);
+    };
+    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); setKey(true); });
+    btn.addEventListener('pointerup', () => setKey(false));
+    btn.addEventListener('pointerleave', () => setKey(false));
+    btn.addEventListener('pointercancel', () => setKey(false));
+  });
+
+  btnDeniz.addEventListener('click', () => switchCharacter('deniz'));
+  btnElena.addEventListener('click', () => switchCharacter('elena'));
+  btnAbility.addEventListener('click', triggerAbility);
+  btnGarage.addEventListener('click', openGarage);
+  btnStartGarage.addEventListener('click', () => {
+    startOverlay.classList.add('hidden');
+    openGarage();
+  });
+  btnCloseGarage.addEventListener('click', () => {
+    closeGarage();
+    if (!gameRunning) startGame();
+  });
+
+  btnMute.addEventListener('click', () => {
+    muted = !muted;
+    btnMute.textContent = muted ? 'SES: KAPALI' : 'SES: AÇIK';
+  });
+
+  btnPrivacy.addEventListener('click', () => privacyOverlay.classList.remove('hidden'));
+  btnClosePrivacy.addEventListener('click', () => privacyOverlay.classList.add('hidden'));
+
+  btnStart.addEventListener('click', startGame);
+  btnRestart.addEventListener('click', startGame);
+
+  window.onload = () => {
+    loadSave();
+    buildCity();
+    resetState();
+    resizeCanvas();
+    draw();
+  };
+})();
+</script>
+</body>
+</html>
